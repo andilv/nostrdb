@@ -1,4 +1,3 @@
-
 # nostrdb
 
 ![ci](https://github.com/damus-io/nostrdb/actions/workflows/c-cpp.yml/badge.svg)
@@ -18,11 +17,63 @@ as a C library into any application with full nostr query support.
 
 [1]: https://github.com/hoytech/strfry
 
-
 ## API
 
 The API is *very* unstable. nostrdb is in heavy development mode so don't
 expect any of the interfaces to be stable at this time.
+
+## Go relay
+
+This repository now also includes a production-oriented Go relay binary,
+implemented on top of nostrdb via cgo.
+
+### Features
+
+- WebSocket relay server with Nostr client message handling
+- NIP-11 relay information document over HTTP
+- Event publish support with id, signature, size, and created_at validation
+- REQ / CLOSE / COUNT / EOSE flow support
+- Real-time subscription fanout backed by nostrdb subscriptions
+- NIP-50 search support through nostrdb filter search fields
+- Configurable operational limits for subscriptions, filters, event size, and content size
+- Graceful shutdown and permissive CORS for browser-based clients
+
+### Supported NIPs
+
+The relay advertises support for: NIP-01, NIP-02, NIP-04, NIP-09, NIP-11,
+NIP-12, NIP-15, NIP-16, NIP-20, NIP-22, NIP-26, NIP-28, NIP-33, NIP-40,
+NIP-42, NIP-45, NIP-50, NIP-59, NIP-65, and NIP-70.
+
+Some of these are interoperability/advertisement level support based on relay
+behavior and stored event handling. Features that require additional business
+logic beyond generic event transport can be layered on top of this server.
+
+### Building the relay
+
+1. Build the C library dependencies as usual.
+2. Build the static library:
+
+```bash
+make lib
+```
+
+3. Build the Go relay:
+
+```bash
+go build -o nostrdb-relay ./relay.go
+```
+
+### Running
+
+```bash
+./nostrdb-relay --db ./relaydb --bind :7777
+```
+
+Useful endpoints:
+
+- `GET /` with `Accept: application/nostr+json` for the NIP-11 document
+- `GET /healthz` for a simple health probe
+- WebSocket upgrade on `/` for relay traffic
 
 ## CLI
 
